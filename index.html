@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HU Cluster HR Management System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --sidebar-bg: #1a2332;
+  --sidebar-hover: #243447;
+  --sidebar-active: #2e7d32;
+  --accent: #2e7d32;
+  --accent-light: #e8f5e9;
+  --text-primary: #1a2332;
+  --text-secondary: #6b7280;
+  --text-light: #9ca3af;
+  --surface: #ffffff;
+  --surface-2: #f8fafb;
+  --border: #e5e9ef;
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.10);
+  --shadow-lg: 0 12px 40px rgba(0,0,0,0.15);
+  --radius: 10px;
+  --sidebar-w: 240px;
+  --topbar-h: 64px;
+  --font-display: 'Playfair Display', serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-body); background: var(--surface-2); color: var(--text-primary); display: flex; min-height: 100vh; overflow-x: hidden; }
+.sidebar { width: var(--sidebar-w); background: var(--sidebar-bg); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh; z-index: 200; transition: transform 0.3s ease; box-shadow: 4px 0 24px rgba(0,0,0,0.18); }
+.sidebar-logo { display: flex; align-items: center; gap: 12px; padding: 24px 20px 20px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.logo-icon { width: 40px; height: 40px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 14px; font-weight: 700; color: #fff; flex-shrink: 0; letter-spacing: 0.5px; }
+.logo-title { font-family: var(--font-display); font-size: 15px; color: #fff; display: block; line-height: 1.2; }
+.logo-sub { font-size: 10px; color: rgba(255,255,255,0.45); display: block; margin-top: 2px; letter-spacing: 0.3px; }
+.sidebar-nav { flex: 1; padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+.nav-btn { width: 100%; background: none; border: none; color: rgba(255,255,255,0.6); padding: 10px 14px; border-radius: 8px; text-align: left; cursor: pointer; font-family: var(--font-body); font-size: 13.5px; font-weight: 500; display: flex; align-items: center; gap: 10px; transition: all 0.2s; letter-spacing: 0.2px; }
+.nav-btn:hover { background: var(--sidebar-hover); color: #fff; }
+.nav-btn.active { background: var(--accent); color: #fff; box-shadow: 0 2px 12px rgba(46,125,50,0.35); }
+.nav-icon { font-size: 16px; width: 20px; text-align: center; }
+.sidebar-footer { padding: 16px; border-top: 1px solid rgba(255,255,255,0.08); }
+.user-card { display: flex; align-items: center; gap: 10px; }
+.user-avatar { width: 36px; height: 36px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.user-name { font-size: 13px; font-weight: 600; color: #fff; }
+.user-role { font-size: 10.5px; color: rgba(255,255,255,0.45); }
+.btn-logout { width: 100%; margin-top: 10px; background: rgba(220,53,69,0.12); color: #ff6b6b; border: 1px solid rgba(220,53,69,0.25); border-radius: 8px; padding: 9px 14px; font-family: var(--font-body); font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; letter-spacing: 0.3px; transition: background 0.2s, color 0.2s; }
+.btn-logout:hover { background: rgba(220,53,69,0.25); color: #ff4444; }
+.main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; transition: margin-left 0.3s; }
+.topbar { height: var(--topbar-h); background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 28px; position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow-sm); }
+.topbar-left { display: flex; align-items: center; gap: 14px; }
+.menu-toggle { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-secondary); padding: 4px 6px; border-radius: 6px; display: none; transition: background 0.2s; }
+.menu-toggle:hover { background: var(--border); }
+.page-title { font-family: var(--font-display); font-size: 22px; font-weight: 600; color: var(--text-primary); }
+.date-badge { background: var(--surface-2); border: 1px solid var(--border); padding: 6px 14px; border-radius: 20px; font-size: 12.5px; color: var(--text-secondary); font-weight: 500; }
+.tab-content { display: none; padding: 28px; flex-direction: column; gap: 22px; animation: fadeIn 0.25s ease; }
+.tab-content.active { display: flex; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.welcome-banner { background: linear-gradient(135deg, #1a2332 0%, #2e4057 100%); border-radius: var(--radius); padding: 28px 32px; display: flex; justify-content: space-between; align-items: center; color: #fff; overflow: hidden; position: relative; }
+.welcome-banner::before { content: ''; position: absolute; top: -30px; right: 80px; width: 120px; height: 120px; background: rgba(46,125,50,0.15); border-radius: 50%; }
+.welcome-text h2 { font-family: var(--font-display); font-size: 24px; margin-bottom: 6px; }
+.welcome-text p { font-size: 13px; color: rgba(255,255,255,0.6); }
+.welcome-deco { font-family: var(--font-display); font-size: 72px; font-weight: 700; color: rgba(255,255,255,0.06); line-height: 1; user-select: none; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+.stat-card { background: var(--surface); border-radius: var(--radius); padding: 22px 20px; display: flex; align-items: center; gap: 16px; box-shadow: var(--shadow-sm); border-left: 4px solid var(--accent); transition: box-shadow 0.2s, transform 0.2s; }
+.stat-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.stat-icon { font-size: 28px; width: 48px; height: 48px; background: rgba(46,125,50,0.1); border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+.stat-value { font-family: var(--font-display); font-size: 26px; font-weight: 700; color: var(--text-primary); line-height: 1; }
+.stat-label { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 768px) { .two-col { grid-template-columns: 1fr; } }
+.perf-bars { display: flex; flex-direction: column; gap: 14px; padding: 4px 0; }
+.perf-bar-row { display: flex; flex-direction: column; gap: 5px; }
+.perf-bar-meta { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--text-secondary); }
+.perf-bar-track { height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; }
+.perf-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), #66bb6a); transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
+.card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden; }
+.card-header { padding: 16px 20px; font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--text-primary); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.table-wrap { overflow-x: auto; }
+.data-table, .mini-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.data-table th, .mini-table th { background: var(--surface-2); padding: 11px 16px; text-align: left; font-size: 11.5px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.data-table td, .mini-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); color: var(--text-primary); vertical-align: middle; }
+.data-table tbody tr:last-child td, .mini-table tbody tr:last-child td { border-bottom: none; }
+.data-table tbody tr:hover { background: var(--surface-2); }
+.score-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+.score-a { background: #e8f5e9; color: #2e7d32; }
+.score-b { background: #e3f2fd; color: #1565c0; }
+.score-c { background: #fff3e0; color: #e65100; }
+.score-f { background: #fce4ec; color: #c62828; }
+.gender-m { color: #1565c0; font-weight: 600; }
+.gender-f { color: #880e4f; font-weight: 600; }
+.btn-add { background: var(--accent); color: #fff; border: none; border-radius: 7px; padding: 7px 16px; font-family: var(--font-body); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background 0.2s, box-shadow 0.2s; white-space: nowrap; }
+.btn-add:hover { background: #1b5e20; box-shadow: 0 3px 10px rgba(46,125,50,0.3); }
+.btn-edit { background: #e3f2fd; color: #1565c0; border: none; border-radius: 6px; padding: 5px 11px; font-size: 12px; cursor: pointer; font-family: var(--font-body); font-weight: 500; transition: background 0.2s; margin-right: 4px; }
+.btn-edit:hover { background: #bbdefb; }
+.btn-del { background: #fce4ec; color: #c62828; border: none; border-radius: 6px; padding: 5px 11px; font-size: 12px; cursor: pointer; font-family: var(--font-body); font-weight: 500; transition: background 0.2s; }
+.btn-del:hover { background: #f8bbd9; }
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(2px); }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--surface); border-radius: 14px; width: 560px; max-width: 96vw; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-lg); animation: modalIn 0.25s cubic-bezier(0.34,1.3,0.64,1); }
+.modal-sm { width: 400px; }
+@keyframes modalIn { from { opacity: 0; transform: scale(0.9) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+.modal-header { padding: 20px 24px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+.modal-header h3 { font-family: var(--font-display); font-size: 18px; color: var(--text-primary); }
+.modal-close { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--text-secondary); width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; transition: background 0.2s; line-height: 1; }
+.modal-close:hover { background: var(--border); color: var(--text-primary); }
+.modal-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+.modal-footer { padding: 16px 24px; display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--border); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.4px; }
+.form-group input, .form-group select { padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-family: var(--font-body); font-size: 13.5px; color: var(--text-primary); background: var(--surface-2); transition: border-color 0.2s, box-shadow 0.2s; outline: none; }
+.form-group input:focus, .form-group select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(46,125,50,0.12); background: #fff; }
+.form-group input[readonly] { background: var(--border); color: var(--text-secondary); cursor: not-allowed; }
+.btn-save { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 9px 22px; font-family: var(--font-body); font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background 0.2s, box-shadow 0.2s; }
+.btn-save:hover { background: #1b5e20; box-shadow: 0 3px 12px rgba(46,125,50,0.3); }
+.btn-cancel { background: var(--surface-2); color: var(--text-secondary); border: 1.5px solid var(--border); border-radius: 8px; padding: 9px 22px; font-family: var(--font-body); font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+.btn-cancel:hover { background: var(--border); color: var(--text-primary); }
+.toast { position: fixed; bottom: 28px; right: 28px; background: #1a2332; color: #fff; padding: 13px 22px; border-radius: 10px; font-size: 13.5px; font-weight: 500; box-shadow: var(--shadow-md); z-index: 9999; opacity: 0; transform: translateY(12px); transition: opacity 0.3s, transform 0.3s; pointer-events: none; border-left: 4px solid var(--accent); }
+.toast.show { opacity: 1; transform: translateY(0); }
+.empty-row td { text-align: center; color: var(--text-light); padding: 28px 16px !important; font-style: italic; }
+@media (max-width: 860px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .menu-toggle { display: flex; }
+  .tab-content { padding: 16px; }
+  .form-row { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 480px) { .stats-grid { grid-template-columns: 1fr; } .welcome-deco { display: none; } }
+
+/* AUTH */
+#authScreen { display: flex; min-height: 100vh; width: 100%; }
+#appScreen { display: none; flex-direction: row; }
+.auth-left { width: 420px; flex-shrink: 0; background: linear-gradient(160deg, #1a2332 0%, #2e4057 60%, #1b5e20 100%); display: flex; flex-direction: column; padding: 40px 40px 32px; position: relative; overflow: hidden; }
+.auth-left::before { content: ''; position: absolute; bottom: -60px; right: -60px; width: 260px; height: 260px; background: rgba(46,125,50,0.15); border-radius: 50%; }
+.auth-left::after { content: ''; position: absolute; top: -40px; left: -40px; width: 160px; height: 160px; background: rgba(255,255,255,0.04); border-radius: 50%; }
+.auth-brand { display: flex; align-items: center; gap: 14px; z-index: 1; }
+.auth-logo { width: 46px; height: 46px; background: var(--accent); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 16px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.auth-brand-name { font-family: var(--font-display); font-size: 17px; color: #fff; font-weight: 700; }
+.auth-brand-sub { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 2px; }
+.auth-left-body { flex: 1; display: flex; flex-direction: column; justify-content: center; z-index: 1; padding: 40px 0; }
+.auth-headline { font-family: var(--font-display); font-size: 30px; color: #fff; line-height: 1.3; margin-bottom: 16px; }
+.auth-desc { font-size: 13.5px; color: rgba(255,255,255,0.55); line-height: 1.7; margin-bottom: 28px; }
+.auth-features { display: flex; flex-direction: column; gap: 10px; }
+.auth-feature { display: flex; align-items: center; gap: 10px; font-size: 13px; color: rgba(255,255,255,0.75); }
+.auth-feature span { width: 20px; height: 20px; background: rgba(46,125,50,0.4); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #a5d6a7; flex-shrink: 0; }
+.auth-left-footer { font-size: 11px; color: rgba(255,255,255,0.3); z-index: 1; }
+.auth-right { flex: 1; background: #f8fafb; display: flex; align-items: center; justify-content: center; padding: 40px 24px; }
+.auth-form { display: none; flex-direction: column; gap: 16px; width: 100%; max-width: 400px; background: #fff; border-radius: 16px; padding: 36px 36px 28px; box-shadow: 0 8px 40px rgba(0,0,0,0.10); }
+.auth-form.active { display: flex; }
+.auth-form-header h2 { font-family: var(--font-display); font-size: 24px; color: var(--text-primary); margin-bottom: 5px; }
+.auth-form-header p { font-size: 13px; color: var(--text-secondary); }
+.auth-field { display: flex; flex-direction: column; gap: 6px; }
+.auth-field label { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.4px; }
+.auth-field input, .auth-field select { padding: 10px 13px; border: 1.5px solid var(--border); border-radius: 8px; font-family: var(--font-body); font-size: 13.5px; color: var(--text-primary); background: var(--surface-2); outline: none; transition: border-color 0.2s, box-shadow 0.2s; width: 100%; }
+.auth-field input:focus, .auth-field select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(46,125,50,0.12); background: #fff; }
+.pass-wrap { position: relative; }
+.pass-wrap input { padding-right: 42px; }
+.pass-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 16px; color: var(--text-light); padding: 0; line-height: 1; }
+.pass-toggle:hover { color: var(--text-secondary); }
+.auth-btn { width: 100%; background: var(--accent); color: #fff; border: none; border-radius: 9px; padding: 12px; font-family: var(--font-body); font-size: 14px; font-weight: 700; cursor: pointer; transition: background 0.2s, box-shadow 0.2s; margin-top: 4px; letter-spacing: 0.3px; }
+.auth-btn:hover { background: #1b5e20; box-shadow: 0 4px 16px rgba(46,125,50,0.35); }
+.auth-switch { text-align: center; font-size: 13px; color: var(--text-secondary); }
+.auth-switch button { background: none; border: none; color: var(--accent); font-weight: 700; cursor: pointer; font-size: 13px; font-family: var(--font-body); padding: 0 2px; text-decoration: underline; text-underline-offset: 2px; }
+.auth-switch button:hover { color: #1b5e20; }
+.auth-error { font-size: 12.5px; color: #c62828; background: #fce4ec; border-radius: 7px; padding: 0; max-height: 0; overflow: hidden; transition: max-height 0.3s, padding 0.3s; }
+.auth-error.visible { padding: 9px 13px; max-height: 60px; }
+.auth-success { font-size: 12.5px; color: #2e7d32; background: #e8f5e9; border-radius: 7px; padding: 0; max-height: 0; overflow: hidden; transition: max-height 0.3s, padding 0.3s; }
+.auth-success.visible { padding: 9px 13px; max-height: 60px; }
+.auth-hint { font-size: 12px; color: var(--text-light); background: var(--surface-2); border-radius: 7px; padding: 9px 13px; text-align: center; }
+.auth-hint code { background: var(--border); padding: 2px 6px; border-radius: 4px; font-size: 11.5px; color: var(--text-primary); }
+@media (max-width: 780px) {
+  #authScreen { flex-direction: column; }
+  .auth-left { width: 100%; min-height: auto; padding: 28px 24px; }
+  .auth-left-body { padding: 20px 0; }
+  .auth-headline { font-size: 22px; }
+  .auth-right { padding: 28px 16px; }
+  .auth-form { padding: 28px 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="authScreen">
+  <div class="auth-left">
+    <div class="auth-brand">
+      <div class="auth-logo">HU</div>
+      <div>
+        <div class="auth-brand-name">HU Cluster</div>
+        <div class="auth-brand-sub">HR Management System</div>
+      </div>
+    </div>
+    <div class="auth-left-body">
+      <h2 class="auth-headline">Manage your workforce<br/>with confidence.</h2>
+      <p class="auth-desc">A centralized database system for Haramaya University Cluster managing employees, payroll, attendance, leave, and performance.</p>
+      <div class="auth-features">
+        <div class="auth-feature"><span>&#10003;</span> Employee Records</div>
+        <div class="auth-feature"><span>&#10003;</span> Payroll &amp; Salary</div>
+        <div class="auth-feature"><span>&#10003;</span> Attendance Tracking</div>
+        <div class="auth-feature"><span>&#10003;</span> Performance Evaluation</div>
+      </div>
+    </div>
+    <div class="auth-left-footer">Haramaya University &mdash; College of Computing and Informatics</div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-form active" id="loginForm">
+      <div class="auth-form-header">
+        <h2>Welcome back</h2>
+        <p>Sign in to your HR portal account</p>
+      </div>
+      <div class="auth-field">
+        <label>Username</label>
+        <input type="text" id="loginUsername" placeholder="Enter your username" />
+      </div>
+      <div class="auth-field">
+        <label>Password</label>
+        <div class="pass-wrap">
+          <input type="password" id="loginPassword" placeholder="Enter your password" />
+          <button class="pass-toggle" onclick="togglePass('loginPassword', this)">&#128065;</button>
+        </div>
+      </div>
+      <div class="auth-error" id="loginError"></div>
+      <button class="auth-btn" onclick="handleLogin()">Sign In</button>
+      <div class="auth-switch">Do not have an account? <button onclick="switchToSignup()">Create account</button></div>
+      <div class="auth-hint"><strong>Demo:</strong> username <code>admin</code> &nbsp;|&nbsp; password <code>admin123</code></div>
+    </div>
+    <div class="auth-form" id="signupForm">
+      <div class="auth-form-header">
+        <h2>Create account</h2>
+        <p>Register a new HR portal account</p>
+      </div>
+      <div class="auth-field"><label>Full Name</label><input type="text" id="signupName" placeholder="Your full name" /></div>
+      <div class="auth-field"><label>Username</label><input type="text" id="signupUsername" placeholder="Choose a username" /></div>
+      <div class="auth-field">
+        <label>Role</label>
+        <select id="signupRole">
+          <option value="HR Administrator">HR Administrator</option>
+          <option value="HR Officer">HR Officer</option>
+          <option value="Viewer">Viewer</option>
+        </select>
+      </div>
+      <div class="auth-field">
+        <label>Password</label>
+        <div class="pass-wrap">
+          <input type="password" id="signupPassword" placeholder="Create a password" />
+          <button class="pass-toggle" onclick="togglePass('signupPassword', this)">&#128065;</button>
+        </div>
+      </div>
+      <div class="auth-field">
+        <label>Confirm Password</label>
+        <div class="pass-wrap">
+          <input type="password" id="signupConfirm" placeholder="Repeat your password" />
+          <button class="pass-toggle" onclick="togglePass('signupConfirm', this)">&#128065;</button>
+        </div>
+      </div>
+      <div class="auth-error" id="signupError"></div>
+      <div class="auth-success" id="signupSuccess"></div>
+      <button class="auth-btn" onclick="handleSignup()">Create Account</button>
+      <div class="auth-switch">Already have an account? <button onclick="switchToLogin()">Sign in</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="appScreen" style="display:none; width:100%; min-height:100vh;">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">HU</div>
+      <div class="logo-text">
+        <span class="logo-title">HR Portal</span>
+        <span class="logo-sub">Haramaya University</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-btn active" data-tab="dashboard"><span class="nav-icon">&#9783;</span> Dashboard</button>
+      <button class="nav-btn" data-tab="employees"><span class="nav-icon">&#128100;</span> Employees</button>
+      <button class="nav-btn" data-tab="departments"><span class="nav-icon">&#127970;</span> Departments</button>
+      <button class="nav-btn" data-tab="attendance"><span class="nav-icon">&#128197;</span> Attendance</button>
+      <button class="nav-btn" data-tab="leave"><span class="nav-icon">&#9193;</span> Leave</button>
+      <button class="nav-btn" data-tab="salary"><span class="nav-icon">&#128181;</span> Salary</button>
+      <button class="nav-btn" data-tab="performance"><span class="nav-icon">&#11088;</span> Performance</button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar" id="sidebarAvatar">AD</div>
+        <div>
+          <div class="user-name" id="sidebarName">Admin User</div>
+          <div class="user-role" id="sidebarRole">HR Administrator</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="handleLogout()">&#x2192; Logout</button>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle">&#9776;</button>
+        <h1 class="page-title" id="pageTitle">Dashboard</h1>
+      </div>
+      <div class="topbar-right">
+        <span class="date-badge" id="currentDate"></span>
+      </div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section class="tab-content active" id="tab-dashboard">
+      <div class="welcome-banner">
+        <div class="welcome-text">
+          <h2>Welcome back, <span id="welcomeName">Admin</span></h2>
+          <p>HU Cluster HR Management System &mdash; Haramaya University</p>
+        </div>
+        <div class="welcome-deco">HR</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card" style="--accent:#2e7d32"><div class="stat-icon">&#128100;</div><div class="stat-info"><div class="stat-value" id="stat-employees">0</div><div class="stat-label">Total Employees</div></div></div>
+        <div class="stat-card" style="--accent:#1565c0"><div class="stat-icon">&#127970;</div><div class="stat-info"><div class="stat-value" id="stat-departments">0</div><div class="stat-label">Departments</div></div></div>
+        <div class="stat-card" style="--accent:#6a1b9a"><div class="stat-icon">&#128181;</div><div class="stat-info"><div class="stat-value" id="stat-salary">0</div><div class="stat-label">Total Net Salary</div></div></div>
+        <div class="stat-card" style="--accent:#e65100"><div class="stat-icon">&#11088;</div><div class="stat-info"><div class="stat-value" id="stat-avg-score">—</div><div class="stat-label">Avg Performance Score</div></div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">Recent Employees</div>
+          <table class="mini-table" id="dash-emp-table"><thead><tr><th>Name</th><th>Department</th><th>Position</th></tr></thead><tbody></tbody></table>
+        </div>
+        <div class="card">
+          <div class="card-header">Performance Overview</div>
+          <div class="perf-bars" id="perfBars" style="padding:16px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EMPLOYEES -->
+    <section class="tab-content" id="tab-employees">
+      <div class="card">
+        <div class="card-header">Employee Records <button class="btn-add" onclick="openEmpModal()">+ Add Employee</button></div>
+        <div class="table-wrap">
+          <table class="data-table" id="empTable">
+            <thead><tr><th>ID</th><th>Full Name</th><th>Gender</th><th>Phone</th><th>Hire Date</th><th>Department</th><th>Position</th><th>Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEPARTMENTS -->
+    <section class="tab-content" id="tab-departments">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">Departments <button class="btn-add" onclick="openModal('deptModal')">+ Add</button></div>
+          <table class="data-table" id="deptTable"><thead><tr><th>ID</th><th>Department Name</th><th>Actions</th></tr></thead><tbody></tbody></table>
+        </div>
+        <div class="card">
+          <div class="card-header">Positions <button class="btn-add" onclick="openModal('posModal')">+ Add</button></div>
+          <table class="data-table" id="posTable"><thead><tr><th>ID</th><th>Title</th><th>Basic Salary</th><th>Actions</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ATTENDANCE -->
+    <section class="tab-content" id="tab-attendance">
+      <div class="card">
+        <div class="card-header">Attendance Records <button class="btn-add" onclick="openModal('attModal')">+ Add Record</button></div>
+        <div class="table-wrap">
+          <table class="data-table" id="attTable"><thead><tr><th>ID</th><th>Date</th><th>Employee</th><th>Status</th><th>Actions</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEAVE -->
+    <section class="tab-content" id="tab-leave">
+      <div class="card">
+        <div class="card-header">Leave Records <button class="btn-add" onclick="openModal('leaveModal')">+ Add Record</button></div>
+        <div class="table-wrap">
+          <table class="data-table" id="leaveTable"><thead><tr><th>ID</th><th>Type</th><th>Start Date</th><th>End Date</th><th>Employee</th><th>Actions</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SALARY -->
+    <section class="tab-content" id="tab-salary">
+      <div class="card">
+        <div class="card-header">Salary Records <button class="btn-add" onclick="openModal('salModal')">+ Add Record</button></div>
+        <div class="table-wrap">
+          <table class="data-table" id="salTable"><thead><tr><th>ID</th><th>Employee</th><th>Basic</th><th>Allowance</th><th>Deduction</th><th>Net Salary</th><th>Actions</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PERFORMANCE -->
+    <section class="tab-content" id="tab-performance">
+      <div class="card">
+        <div class="card-header">Performance Evaluations <button class="btn-add" onclick="openModal('perfModal')">+ Add Evaluation</button></div>
+        <div class="table-wrap">
+          <table class="data-table" id="perfTable"><thead><tr><th>ID</th><th>Employee</th><th>Eval Date</th><th>Score</th><th>Grade</th><th>Actions</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODALS -->
+  <div class="modal-overlay" id="empModal">
+    <div class="modal">
+      <div class="modal-header"><h3 id="empModalTitle">Add Employee</h3><button class="modal-close" onclick="closeModal('empModal')">&times;</button></div>
+      <div class="modal-body">
+        <input type="hidden" id="empEditId" />
+        <div class="form-row">
+          <div class="form-group"><label>Full Name</label><input type="text" id="empName" placeholder="Full name" /></div>
+          <div class="form-group"><label>Gender</label><select id="empGender"><option value="M">Male</option><option value="F">Female</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Phone</label><input type="text" id="empPhone" placeholder="Phone number" /></div>
+          <div class="form-group"><label>Hire Date</label><input type="date" id="empHireDate" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Department</label><select id="empDept"></select></div>
+          <div class="form-group"><label>Position</label><select id="empPos"></select></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn-cancel" onclick="closeModal('empModal')">Cancel</button><button class="btn-save" onclick="saveEmployee()">Save</button></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="deptModal">
+    <div class="modal modal-sm">
+      <div class="modal-header"><h3>Add Department</h3><button class="modal-close" onclick="closeModal('deptModal')">&times;</button></div>
+      <div class="modal-body"><div class="form-group"><label>Department Name</label><input type="text" id="deptName" placeholder="e.g. Finance" /></div></div>
+      <div class="modal-footer"><button class="btn-cancel" onclick="closeModal('deptModal')">Cancel</button><button class="btn-save" onclick="saveDepartment()">Save</button></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="posModal">
+    <div class="modal modal-sm">
+      <div class="modal-header"><h3>Add Position</h3><button class="modal-close" onclick="closeModal('posModal')">&times;</button></div>
+      <div class="modal-body">
+        <div class="form-group"><label>Position Title</label><input type="text" id="posTitle" placeholder="e.g. Lecturer" /></div>
+        <div class="form-group"><label>Basic Salary</label><input type="number" id="posBasicSalary" placeholder="e.g. 12000" /></div>
+      </div>
+      <div class="modal-footer"><button class="btn-cancel" onclick="closeModal('posModal')">Cancel</button><button class="btn-save" onclick="savePosition()">Save</button></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="attModal">
+    <div class="modal modal-sm">
+      <div class="modal-header"><h3>Add Attendance</h3><button class="modal-close" onclick="closeModal('attModal')">&times;</button></div>
+      <div class="modal-body">
+        <div class="form-group"><label>Employee</label><select id="attEmp"></select></div>
+        <div class="form-group"><label>Date</label><input type="date" id="attDate" /></div>
+        <div class="form-group"><label>Status</label><select id="attStatus"><option>Present</option><option>Absent</option><option>Late</option></select></div>
+      </div>
+      <div class="modal-footer"><button class="btn-cancel" onclick="closeModal('attModal')">Cancel</button><button class="btn-save" onclick="saveAttendance()">Save</button></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="leaveModal">
+    <div class="modal modal-sm">
+      <div class="modal-header"><h3>Add Leave Record</h3><button class="modal-close" onclick="closeModal('leaveModal')">&times;</button></div>
+      <div class="modal-body">
+        <div class="form-group"><label>Employee</label><select id="leaveEmp"></select></div>
+        <div class="form-group"><label>Leave Type</label><select id="leaveType"><option>Annual Leave</option><option>Sick Leave</option><option>Maternity Leave</option><option>Resignation</option><option>Other</option></select></div>
+        <div class="form-row">
+          <div class="form-group"><label>Start Date</label><input type="date" id="leaveStart" /></div>
+          <div class="form-group"><label>End Date</label><input type="date" id="leaveEnd" /></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn-cancel" onclick="closeModal('leaveModal')">Cancel</button><button class="btn-save" onclick="saveLeave()">Save</button></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="salModal">
+    <div class="modal modal-sm">
+      <div class="modal-header"><h3>Add Salary Record</h3><button class="modal-close" onclick="closeModal('salModal')">&times;</button></div>
+      <div class="modal-body">
+        <div class="form-group"><label>Employee</label><select id="salEmp"></select></div>
+        <div class="form-row">
+          <div class="form-group"><label>Basic Salary</label><input type="number" id="salBasic" oninput="calcNet()" /></div>
+          <div class="form-group"><label>Allowance</label><input type="number" id="salAllowance" value="0" oninput="calcNet()" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Deduction</label><input type="number" id="salDeduction" value="0" oninput="calcNet()" /></div>
+          <div class="form-group"><label>Net Salary</label><input type="number" id="salNet" readonly /></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn-cancel" onclick="closeModal('salModal')">Cancel</button><button class="btn-save" onclick="saveSalary()">Save</button></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="perfModal">
+    <div class="modal modal-sm">
+      <div class="modal-header"><h3>Add Performance Evaluation</h3><button class="modal-close" onclick="closeModal('perfModal')">&times;</button></div>
+      <div class="modal-body">
+        <div class="form-group"><label>Employee</label><select id="perfEmp"></select></div>
+        <div class="form-group"><label>Evaluation Date</label><input type="date" id="perfDate" /></div>
+        <div class="form-group"><label>Score (0–100)</label><input type="number" id="perfScore" min="0" max="100" placeholder="e.g. 85" /></div>
+      </div>
+      <div class="modal-footer"><button class="btn-cancel" onclick="closeModal('perfModal')">Cancel</button><button class="btn-save" onclick="savePerformance()">Save</button></div>
+    </div>
+  </div>
+
+</div><!-- /appScreen -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================== DATA =====================
+let departments = [
+  { id: 101, name: 'IT' },
+  { id: 102, name: 'IS' }
+];
+let positions = [
+  { id: 1, title: 'LECTURER', basic_salary: 10000 },
+  { id: 2, title: 'RESEARCHER', basic_salary: 15000 }
+];
+let employees = [
+  { id: 11, full_name: 'YEABKAL MELESE',   gender: 'M', phone: '0931234567', hire_date: '2010-02-05', department_id: 101, position_id: 2 },
+  { id: 12, full_name: 'ESTIFANOS TEFERI', gender: 'F', phone: '0925614525', hire_date: '2015-06-01', department_id: 102, position_id: 1 }
+];
+let attendance = [
+  { id: 1000, date: '2025-10-20', employee_id: 11, status: 'Present' },
+  { id: 1001, date: '2025-12-31', employee_id: 12, status: 'Present' }
+];
+let leaves = [
+  { id: 1500, type: 'FIRED',       start: '2018-06-25', end: '2025-05-02', employee_id: 11 },
+  { id: 1501, type: 'RESIGNATION', start: '2011-10-05', end: '2022-08-13', employee_id: 12 }
+];
+let salaries = [
+  { id: 3000, basic: 7000, allowance: 2000, deduction: 0, net: 9000,  employee_id: 11 },
+  { id: 3001, basic: 9000, allowance: 1000, deduction: 0, net: 10000, employee_id: 12 }
+];
+let performances = [
+  { id: 5000, date: '2025-10-16', score: 85, employee_id: 11 },
+  { id: 5001, date: '2025-10-16', score: 90, employee_id: 12 }
+];
+let nextEmpId=13, nextDeptId=103, nextPosId=3, nextAttId=1002, nextLeaveId=1502, nextSalId=3002, nextPerfId=5002;
+
+// ===================== AUTH =====================
+let users = [{ username: 'admin', password: 'admin123', name: 'Admin User', role: 'HR Administrator' }];
+let currentUser = null;
+
+function switchToSignup() {
+  document.getElementById('loginForm').classList.remove('active');
+  document.getElementById('signupForm').classList.add('active');
+  clearAuthErrors();
+}
+function switchToLogin() {
+  document.getElementById('signupForm').classList.remove('active');
+  document.getElementById('loginForm').classList.add('active');
+  clearAuthErrors();
+}
+function clearAuthErrors() {
+  ['loginError','signupError','signupSuccess'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.textContent = ''; el.classList.remove('visible'); }
+  });
+}
+function showAuthError(id, msg) { const el=document.getElementById(id); el.textContent=msg; el.classList.add('visible'); }
+function showAuthSuccess(id, msg) { const el=document.getElementById(id); el.textContent=msg; el.classList.add('visible'); }
+
+function togglePass(inputId, btn) {
+  const input = document.getElementById(inputId);
+  if (input.type === 'password') { input.type = 'text'; btn.textContent = '🙈'; }
+  else { input.type = 'password'; btn.textContent = '👁'; }
+}
+
+function handleLogin() {
+  clearAuthErrors();
+  const username = document.getElementById('loginUsername').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  if (!username || !password) { showAuthError('loginError', 'Please enter both username and password.'); return; }
+  const user = users.find(u => u.username === username && u.password === password);
+  if (!user) { showAuthError('loginError', 'Invalid username or password. Try admin / admin123.'); return; }
+  currentUser = user;
+  enterApp(user);
+}
+
+document.getElementById('loginUsername').addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
+document.getElementById('loginPassword').addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
+
+function handleSignup() {
+  clearAuthErrors();
+  const name     = document.getElementById('signupName').value.trim();
+  const username = document.getElementById('signupUsername').value.trim();
+  const role     = document.getElementById('signupRole').value;
+  const password = document.getElementById('signupPassword').value;
+  const confirm  = document.getElementById('signupConfirm').value;
+  if (!name || !username || !password || !confirm) { showAuthError('signupError', 'Please fill in all fields.'); return; }
+  if (username.length < 3) { showAuthError('signupError', 'Username must be at least 3 characters.'); return; }
+  if (password.length < 6) { showAuthError('signupError', 'Password must be at least 6 characters.'); return; }
+  if (password !== confirm) { showAuthError('signupError', 'Passwords do not match.'); return; }
+  if (users.find(u => u.username === username)) { showAuthError('signupError', 'Username already exists.'); return; }
+  users.push({ username, password, name, role });
+  showAuthSuccess('signupSuccess', '✓ Account created! You can now sign in.');
+  setTimeout(() => {
+    ['signupName','signupUsername','signupPassword','signupConfirm'].forEach(id => document.getElementById(id).value = '');
+    switchToLogin();
+    document.getElementById('loginUsername').value = username;
+  }, 1600);
+}
+
+function enterApp(user) {
+  document.getElementById('authScreen').style.display = 'none';
+  const app = document.getElementById('appScreen');
+  app.style.display = 'flex';
+  document.getElementById('sidebarAvatar').textContent = user.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('sidebarName').textContent = user.name;
+  document.getElementById('sidebarRole').textContent = user.role;
+  document.getElementById('welcomeName').textContent = user.name.split(' ')[0];
+  setDate();
+  renderAll();
+}
+
+function handleLogout() {
+  if (!confirm('Are you sure you want to log out?')) return;
+  currentUser = null;
+  document.getElementById('appScreen').style.display = 'none';
+  document.getElementById('authScreen').style.display = 'flex';
+  document.getElementById('loginUsername').value = '';
+  document.getElementById('loginPassword').value = '';
+  clearAuthErrors();
+}
+
+// ===================== UTILS =====================
+const getEmpName = id => { const e=employees.find(e=>e.id===id); return e?e.full_name:'—'; };
+const getDeptName = id => { const d=departments.find(d=>d.id===id); return d?d.name:'—'; };
+const getPosTitle = id => { const p=positions.find(p=>p.id===id); return p?p.title:'—'; };
+const scoreGrade = s => { if(s>=90)return{label:'A',cls:'score-a'}; if(s>=75)return{label:'B',cls:'score-b'}; if(s>=50)return{label:'C',cls:'score-c'}; return{label:'F',cls:'score-f'}; };
+const fmtNum = n => Number(n).toLocaleString();
+const emptyRow = cols => `<tr class="empty-row"><td colspan="${cols}">No records found.</td></tr>`;
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
+});
+
+// ===================== SELECTS =====================
+function populateSelect(selectId, items, valKey, labelFn) {
+  const sel = document.getElementById(selectId);
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = items.map(i => `<option value="${i[valKey]}">${labelFn(i)}</option>`).join('');
+  if (prev) sel.value = prev;
+}
+function refreshAllSelects() {
+  populateSelect('empDept', departments, 'id', d => `${d.id} — ${d.name}`);
+  populateSelect('empPos',  positions,   'id', p => `${p.title} (ETB ${fmtNum(p.basic_salary)})`);
+  ['attEmp','leaveEmp','salEmp','perfEmp'].forEach(id => {
+    populateSelect(id, employees, 'id', e => `${e.id} — ${e.full_name}`);
+  });
+}
+
+// ===================== TAB NAV =====================
+const titles = { dashboard:'Dashboard', employees:'Employees', departments:'Departments & Positions', attendance:'Attendance', leave:'Leave Management', salary:'Salary', performance:'Performance' };
+
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tab = btn.dataset.tab;
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.tab-content').forEach(s => s.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    document.getElementById('pageTitle').textContent = titles[tab] || tab;
+    renderAll();
+    if (window.innerWidth <= 860) document.getElementById('sidebar').classList.remove('open');
+  });
+});
+
+document.getElementById('menuToggle').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.toggle('open');
+});
+
+// ===================== RENDER =====================
+function renderDashboard() {
+  document.getElementById('stat-employees').textContent   = employees.length;
+  document.getElementById('stat-departments').textContent = departments.length;
+  const totalNet = salaries.reduce((s,r) => s + Number(r.net), 0);
+  document.getElementById('stat-salary').textContent = fmtNum(totalNet);
+  const avgScore = performances.length ? (performances.reduce((s,p)=>s+p.score,0)/performances.length).toFixed(1) : '—';
+  document.getElementById('stat-avg-score').textContent = avgScore;
+
+  const tbody = document.querySelector('#dash-emp-table tbody');
+  tbody.innerHTML = employees.length === 0 ? emptyRow(3) :
+    employees.slice(-5).reverse().map(e => `<tr><td>${e.full_name}</td><td>${getDeptName(e.department_id)}</td><td>${getPosTitle(e.position_id)}</td></tr>`).join('');
+
+  const container = document.getElementById('perfBars');
+  container.innerHTML = performances.length === 0
+    ? '<p style="color:var(--text-light);font-size:13px">No evaluations yet.</p>'
+    : performances.map(p => {
+        const g = scoreGrade(p.score);
+        return `<div class="perf-bar-row"><div class="perf-bar-meta"><span>${getEmpName(p.employee_id)}</span><span class="score-badge ${g.cls}">${p.score} (${g.label})</span></div><div class="perf-bar-track"><div class="perf-bar-fill" style="width:${p.score}%"></div></div></div>`;
+      }).join('');
+}
+
+function renderEmployees() {
+  const tbody = document.querySelector('#empTable tbody');
+  tbody.innerHTML = employees.length === 0 ? emptyRow(8) :
+    employees.map(e => `<tr>
+      <td>${e.id}</td><td>${e.full_name}</td>
+      <td class="${e.gender==='M'?'gender-m':'gender-f'}">${e.gender==='M'?'Male':'Female'}</td>
+      <td>${e.phone}</td><td>${e.hire_date}</td>
+      <td>${getDeptName(e.department_id)}</td><td>${getPosTitle(e.position_id)}</td>
+      <td><button class="btn-edit" onclick="editEmployee(${e.id})">Edit</button><button class="btn-del" onclick="deleteEmployee(${e.id})">Delete</button></td>
+    </tr>`).join('');
+}
+
+function renderDepartments() {
+  const tbody = document.querySelector('#deptTable tbody');
+  tbody.innerHTML = departments.length === 0 ? emptyRow(3) :
+    departments.map(d => `<tr><td>${d.id}</td><td>${d.name}</td><td><button class="btn-del" onclick="deleteDept(${d.id})">Delete</button></td></tr>`).join('');
+}
+
+function renderPositions() {
+  const tbody = document.querySelector('#posTable tbody');
+  tbody.innerHTML = positions.length === 0 ? emptyRow(4) :
+    positions.map(p => `<tr><td>${p.id}</td><td>${p.title}</td><td>ETB ${fmtNum(p.basic_salary)}</td><td><button class="btn-del" onclick="deletePos(${p.id})">Delete</button></td></tr>`).join('');
+}
+
+function renderAttendance() {
+  const tbody = document.querySelector('#attTable tbody');
+  tbody.innerHTML = attendance.length === 0 ? emptyRow(5) :
+    attendance.map(a => `<tr><td>${a.id}</td><td>${a.date}</td><td>${getEmpName(a.employee_id)}</td><td>${a.status}</td><td><button class="btn-del" onclick="deleteAtt(${a.id})">Delete</button></td></tr>`).join('');
+}
+
+function renderLeave() {
+  const tbody = document.querySelector('#leaveTable tbody');
+  tbody.innerHTML = leaves.length === 0 ? emptyRow(6) :
+    leaves.map(l => `<tr><td>${l.id}</td><td>${l.type}</td><td>${l.start}</td><td>${l.end}</td><td>${getEmpName(l.employee_id)}</td><td><button class="btn-del" onclick="deleteLeave(${l.id})">Delete</button></td></tr>`).join('');
+}
+
+function renderSalary() {
+  const tbody = document.querySelector('#salTable tbody');
+  tbody.innerHTML = salaries.length === 0 ? emptyRow(7) :
+    salaries.map(s => `<tr><td>${s.id}</td><td>${getEmpName(s.employee_id)}</td><td>ETB ${fmtNum(s.basic)}</td><td>ETB ${fmtNum(s.allowance)}</td><td>ETB ${fmtNum(s.deduction)}</td><td><strong>ETB ${fmtNum(s.net)}</strong></td><td><button class="btn-del" onclick="deleteSal(${s.id})">Delete</button></td></tr>`).join('');
+}
+
+function renderPerformance() {
+  const tbody = document.querySelector('#perfTable tbody');
+  tbody.innerHTML = performances.length === 0 ? emptyRow(6) :
+    performances.map(p => { const g=scoreGrade(p.score); return `<tr><td>${p.id}</td><td>${getEmpName(p.employee_id)}</td><td>${p.date}</td><td>${p.score}</td><td><span class="score-badge ${g.cls}">${g.label}</span></td><td><button class="btn-del" onclick="deletePerf(${p.id})">Delete</button></td></tr>`; }).join('');
+}
+
+function renderAll() {
+  refreshAllSelects();
+  renderDashboard();
+  renderEmployees();
+  renderDepartments();
+  renderPositions();
+  renderAttendance();
+  renderLeave();
+  renderSalary();
+  renderPerformance();
+}
+
+// ===================== CRUD =====================
+function openEmpModal() { clearEmpForm(); openModal('empModal'); }
+
+function saveEmployee() {
+  const editId = document.getElementById('empEditId').value;
+  const name   = document.getElementById('empName').value.trim().toUpperCase();
+  const gender = document.getElementById('empGender').value;
+  const phone  = document.getElementById('empPhone').value.trim();
+  const hire   = document.getElementById('empHireDate').value;
+  const deptId = parseInt(document.getElementById('empDept').value);
+  const posId  = parseInt(document.getElementById('empPos').value);
+  if (!name || !hire) { showToast('⚠ Please fill all required fields.'); return; }
+  if (editId) {
+    const idx = employees.findIndex(e => e.id === parseInt(editId));
+    if (idx !== -1) { employees[idx] = { id: parseInt(editId), full_name: name, gender, phone, hire_date: hire, department_id: deptId, position_id: posId }; showToast('✓ Employee updated.'); }
+  } else {
+    employees.push({ id: nextEmpId++, full_name: name, gender, phone, hire_date: hire, department_id: deptId, position_id: posId });
+    showToast('✓ Employee added.');
+  }
+  closeModal('empModal'); clearEmpForm(); renderAll();
+}
+
+function editEmployee(id) {
+  const e = employees.find(e => e.id === id); if (!e) return;
+  document.getElementById('empModalTitle').textContent = 'Edit Employee';
+  document.getElementById('empEditId').value   = e.id;
+  document.getElementById('empName').value     = e.full_name;
+  document.getElementById('empGender').value   = e.gender;
+  document.getElementById('empPhone').value    = e.phone;
+  document.getElementById('empHireDate').value = e.hire_date;
+  refreshAllSelects();
+  document.getElementById('empDept').value = e.department_id;
+  document.getElementById('empPos').value  = e.position_id;
+  openModal('empModal');
+}
+
+function deleteEmployee(id) {
+  if (!confirm('Delete this employee?')) return;
+  employees = employees.filter(e => e.id !== id);
+  showToast('✓ Employee deleted.'); renderAll();
+}
+
+function clearEmpForm() {
+  ['empEditId','empName','empPhone','empHireDate'].forEach(i => document.getElementById(i).value = '');
+  document.getElementById('empModalTitle').textContent = 'Add Employee';
+}
+
+function saveDepartment() {
+  const name = document.getElementById('deptName').value.trim().toUpperCase();
+  if (!name) { showToast('⚠ Enter department name.'); return; }
+  departments.push({ id: nextDeptId++, name });
+  document.getElementById('deptName').value = '';
+  closeModal('deptModal'); showToast('✓ Department added.'); renderAll();
+}
+
+function deleteDept(id) {
+  if (employees.some(e => e.department_id === id)) { showToast('⚠ Cannot delete — employees assigned.'); return; }
+  if (!confirm('Delete this department?')) return;
+  departments = departments.filter(d => d.id !== id);
+  showToast('✓ Department deleted.'); renderAll();
+}
+
+function savePosition() {
+  const title  = document.getElementById('posTitle').value.trim().toUpperCase();
+  const salary = parseFloat(document.getElementById('posBasicSalary').value);
+  if (!title || isNaN(salary)) { showToast('⚠ Fill all position fields.'); return; }
+  positions.push({ id: nextPosId++, title, basic_salary: salary });
+  document.getElementById('posTitle').value = '';
+  document.getElementById('posBasicSalary').value = '';
+  closeModal('posModal'); showToast('✓ Position added.'); renderAll();
+}
+
+function deletePos(id) {
+  if (employees.some(e => e.position_id === id)) { showToast('⚠ Cannot delete — employees assigned.'); return; }
+  if (!confirm('Delete this position?')) return;
+  positions = positions.filter(p => p.id !== id);
+  showToast('✓ Position deleted.'); renderAll();
+}
+
+function saveAttendance() {
+  const empId  = parseInt(document.getElementById('attEmp').value);
+  const date   = document.getElementById('attDate').value;
+  const status = document.getElementById('attStatus').value;
+  if (!date) { showToast('⚠ Select a date.'); return; }
+  attendance.push({ id: nextAttId++, date, employee_id: empId, status });
+  document.getElementById('attDate').value = '';
+  closeModal('attModal'); showToast('✓ Attendance recorded.'); renderAll();
+}
+
+function deleteAtt(id) {
+  if (!confirm('Delete attendance record?')) return;
+  attendance = attendance.filter(a => a.id !== id);
+  showToast('✓ Record deleted.'); renderAll();
+}
+
+function saveLeave() {
+  const empId = parseInt(document.getElementById('leaveEmp').value);
+  const type  = document.getElementById('leaveType').value;
+  const start = document.getElementById('leaveStart').value;
+  const end   = document.getElementById('leaveEnd').value;
+  if (!start || !end) { showToast('⚠ Select start and end dates.'); return; }
+  if (end < start) { showToast('⚠ End date cannot be before start date.'); return; }
+  leaves.push({ id: nextLeaveId++, type, start, end, employee_id: empId });
+  document.getElementById('leaveStart').value = '';
+  document.getElementById('leaveEnd').value = '';
+  closeModal('leaveModal'); showToast('✓ Leave record added.'); renderAll();
+}
+
+function deleteLeave(id) {
+  if (!confirm('Delete leave record?')) return;
+  leaves = leaves.filter(l => l.id !== id);
+  showToast('✓ Leave record deleted.'); renderAll();
+}
+
+function calcNet() {
+  const basic     = parseFloat(document.getElementById('salBasic').value) || 0;
+  const allowance = parseFloat(document.getElementById('salAllowance').value) || 0;
+  const deduction = parseFloat(document.getElementById('salDeduction').value) || 0;
+  document.getElementById('salNet').value = (basic + allowance - deduction).toFixed(2);
+}
+
+function saveSalary() {
+  const empId     = parseInt(document.getElementById('salEmp').value);
+  const basic     = parseFloat(document.getElementById('salBasic').value);
+  const allowance = parseFloat(document.getElementById('salAllowance').value) || 0;
+  const deduction = parseFloat(document.getElementById('salDeduction').value) || 0;
+  const net       = parseFloat(document.getElementById('salNet').value);
+  if (isNaN(basic) || basic <= 0) { showToast('⚠ Enter valid basic salary.'); return; }
+  salaries.push({ id: nextSalId++, basic, allowance, deduction, net, employee_id: empId });
+  ['salBasic','salNet'].forEach(i => document.getElementById(i).value = '');
+  document.getElementById('salAllowance').value = 0;
+  document.getElementById('salDeduction').value = 0;
+  closeModal('salModal'); showToast('✓ Salary record added.'); renderAll();
+}
+
+function deleteSal(id) {
+  if (!confirm('Delete salary record?')) return;
+  salaries = salaries.filter(s => s.id !== id);
+  showToast('✓ Salary record deleted.'); renderAll();
+}
+
+function savePerformance() {
+  const empId = parseInt(document.getElementById('perfEmp').value);
+  const date  = document.getElementById('perfDate').value;
+  const score = parseInt(document.getElementById('perfScore').value);
+  if (!date) { showToast('⚠ Select evaluation date.'); return; }
+  if (isNaN(score) || score < 0 || score > 100) { showToast('⚠ Score must be 0–100.'); return; }
+  performances.push({ id: nextPerfId++, date, score, employee_id: empId });
+  document.getElementById('perfDate').value = '';
+  document.getElementById('perfScore').value = '';
+  closeModal('perfModal'); showToast('✓ Evaluation added.'); renderAll();
+}
+
+function deletePerf(id) {
+  if (!confirm('Delete performance record?')) return;
+  performances = performances.filter(p => p.id !== id);
+  showToast('✓ Record deleted.'); renderAll();
+}
+
+function setDate() {
+  const now = new Date();
+  document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', { weekday:'short', year:'numeric', month:'short', day:'numeric' });
+}
+</script>
+</body>
+</html>
